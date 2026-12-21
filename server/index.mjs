@@ -18,7 +18,15 @@ const DIST_DIR = path.resolve(process.env.DIST_DIR || path.join(here, '..', 'dis
 const SEED_FILE = path.resolve(process.env.SEED_FILE || path.join(here, '..', 'src', 'content', 'content.json'));
 
 // Public origin, used for canonical links, the sitemap and structured data.
-const SITE_URL = (process.env.SITE_URL || (process.env.DOMAIN ? `https://${process.env.DOMAIN}` : 'https://abolfazlkeshavarz.com')).replace(/\/+$/, '');
+// Set SITE_URL to pin it; otherwise it is taken from the request's Host header
+// (the host nginx proxies), so no domain is hard-coded.
+const PINNED_SITE_URL = (process.env.SITE_URL || (process.env.DOMAIN ? `https://${process.env.DOMAIN}` : '')).replace(/\/+$/, '');
+function siteUrl(req) {
+  if (PINNED_SITE_URL) return PINNED_SITE_URL;
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost').split(',')[0].trim();
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return 'http://localhost';
+  return `${isHttps(req) ? 'https' : 'http'}://${host}`;
+}
 let contentUpdated = new Date();
 
 const CONTENT_FILE = path.join(DATA_DIR, 'content.json');
@@ -305,7 +313,7 @@ async function handleApi(req, res, pathname) {
 let indexTemplate = null;
 let indexMtime = 0;
 
-async function indexHtml(withContent) {
+async function indexHtml(req, withContent) {
   // Re-read when a new build lands, so a rebuild never serves stale asset names.
   const file = path.join(DIST_DIR, 'index.html');
   const { mtimeMs } = await fs.stat(file);
@@ -316,7 +324,7 @@ async function indexHtml(withContent) {
   if (!withContent) return renderPanel(indexTemplate);
   // `<` is escaped so content can never close the script block early.
   const safe = contentJson.replace(/</g, '\\u003c');
-  const page = renderPage(indexTemplate, JSON.parse(contentJson), SITE_URL);
+  const page = renderPage(indexTemplate, JSON.parse(contentJson), siteUrl(req));
   return page.replace('</head>', `<script id="__content" type="application/json">${safe}</script></head>`);
 }
 
@@ -372,14 +380,14 @@ async function handleStatic(req, res, pathname) {
   }
 
   if (decoded === '/robots.txt') {
-    return send(res, 200, req.method === 'HEAD' ? undefined : robotsTxt(SITE_URL), {
+    return send(res, 200, req.method === 'HEAD' ? undefined : robotsTxt(siteUrl(req)), {
       'Content-Type': MIME['.txt'],
       'Cache-Control': 'public, max-age=3600',
     });
   }
   if (decoded === '/sitemap.xml') {
     const portrait = JSON.parse(contentJson).profile?.portrait || '/images/portrait.jpg';
-    return send(res, 200, req.method === 'HEAD' ? undefined : sitemapXml(SITE_URL, contentUpdated.toISOString().slice(0, 10), portrait), {
+    return send(res, 200, req.method === 'HEAD' ? undefined : sitemapXml(siteUrl(req), contentUpdated.toISOString().slice(0, 10), portrait), {
       'Content-Type': 'application/xml; charset=utf-8',
       'Cache-Control': 'public, max-age=3600',
     });
@@ -398,7 +406,7 @@ async function handleStatic(req, res, pathname) {
   }
 
   try {
-    const html = await indexHtml(!isPanel);
+    const html = await indexHtml(req, !isPanel);
     const headers = { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' };
     if (isPanel) headers['X-Robots-Tag'] = 'noindex, nofollow';
     res.writeHead(200, headers);

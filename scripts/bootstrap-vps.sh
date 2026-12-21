@@ -15,7 +15,7 @@
 #   ./scripts/bootstrap-vps.sh
 #
 # Supply the domain and email up front so nothing is prompted:
-#   DOMAIN=abolfazlkeshavarz.com LETSENCRYPT_EMAIL=you@example.com ./scripts/bootstrap-vps.sh
+#   DOMAIN=your-domain.example LETSENCRYPT_EMAIL=you@example.com ./scripts/bootstrap-vps.sh
 #
 # It also asks for the login to the /aboli control panel (or set ADMIN_USER and
 # ADMIN_PASSWORD up front).

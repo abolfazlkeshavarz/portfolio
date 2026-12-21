@@ -97,7 +97,7 @@ then configures nginx and obtains the Let's Encrypt certificate. To skip the
 prompts:
 
 ```bash
-DOMAIN=abolfazlkeshavarz.com LETSENCRYPT_EMAIL=you@example.com ./scripts/bootstrap-vps.sh
+DOMAIN=your-domain.example LETSENCRYPT_EMAIL=you@example.com ./scripts/bootstrap-vps.sh
 ```
 
 If the server already hosts another project, the script auto-picks a free
