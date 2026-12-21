@@ -1,10 +1,10 @@
 {
   "profile": {
-    "name": "Abolfazl Keshavarz",
+    "name": "Liam Keshavarz",
     "role": "Computer Scientist · Software & Systems Engineer",
     "headline": "I build dependable systems, from embedded devices to production servers.",
-    "lede": "Computer Science graduate of the University of Guilan. I work across the whole stack — firmware, networks, backend services, interfaces and deployment — and I'm drawn to the questions underneath it: machine learning, its security, and how connected systems are designed.",
-    "location": "Qazvin, Iran",
+    "lede": "Master's student in Computer Science (AI) at the University of Genoa, and a Computer Science graduate of the University of Guilan. I work across the whole stack — firmware, networks, backend services, interfaces and deployment — and I'm drawn to the questions underneath it: machine learning, its security, and how connected systems are designed.",
+    "location": "Genoa, Italy",
     "email": "abolfazlkeshavarz1112@gmail.com",
     "github": "https://github.com/abolfazlkeshavarz",
     "portrait": "/images/portrait.jpg",
@@ -23,9 +23,16 @@
       "Computer Vision",
       "Computer Networks"
     ],
-    "phone": "+98 990 460 5727"
+    "phone": "+39 352 285 0215"
   },
   "education": [
+    {
+      "id": "msc",
+      "degree": "Master's degree in Computer Science (AI curriculum)",
+      "school": "University of Genoa, Genoa, Italy",
+      "period": "2025 — Present",
+      "status": "In progress"
+    },
     {
       "id": "bsc",
       "degree": "Bachelor of Science in Computer Science",
