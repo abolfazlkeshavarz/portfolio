@@ -170,3 +170,15 @@ deploy/nginx/
   security-headers.conf    HSTS/CSP snippet installed on the host
 scripts/                   setup, bootstrap, image build/load, nginx+TLS
 ```
+
+## SEO
+
+The server (`server/seo.mjs`) writes search markup into the HTML from the live
+content: title, description, canonical URL, Open Graph/Twitter tags, schema.org
+`Person` data (with "Liam Keshavarz" as an alternate name), and a plain-HTML
+copy of the page for crawlers. It also serves `/robots.txt` and `/sitemap.xml`,
+and keeps `/aboli` out of search. The public origin comes from `SITE_URL`
+(set from `DOMAIN` in `docker-compose.yml`).
+
+After deploying, add the site in Google Search Console and Bing Webmaster
+Tools, submit `https://DOMAIN/sitemap.xml`, and request indexing of the home page.

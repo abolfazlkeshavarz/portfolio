@@ -9,12 +9,17 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { validateContent } from './validate.mjs';
+import { renderPage, renderPanel, robotsTxt, sitemapXml } from './seo.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8787);
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(here, '..', '.data'));
 const DIST_DIR = path.resolve(process.env.DIST_DIR || path.join(here, '..', 'dist'));
 const SEED_FILE = path.resolve(process.env.SEED_FILE || path.join(here, '..', 'src', 'content', 'content.json'));
+
+// Public origin, used for canonical links, the sitemap and structured data.
+const SITE_URL = (process.env.SITE_URL || (process.env.DOMAIN ? `https://${process.env.DOMAIN}` : 'https://abolfazlkeshavarz.com')).replace(/\/+$/, '');
+let contentUpdated = new Date();
 
 const CONTENT_FILE = path.join(DATA_DIR, 'content.json');
 const BACKUP_DIR = path.join(DATA_DIR, 'backups');
@@ -99,6 +104,7 @@ async function saveContent(content) {
   }
   await writeAtomic(CONTENT_FILE, JSON.stringify(content, null, 2) + '\n');
   contentJson = JSON.stringify(content);
+  contentUpdated = new Date();
 }
 
 // --------------------------------------------------------------------- auth
@@ -307,10 +313,11 @@ async function indexHtml(withContent) {
     indexTemplate = await fs.readFile(file, 'utf8');
     indexMtime = mtimeMs;
   }
-  if (!withContent) return indexTemplate;
+  if (!withContent) return renderPanel(indexTemplate);
   // `<` is escaped so content can never close the script block early.
   const safe = contentJson.replace(/</g, '\\u003c');
-  return indexTemplate.replace('</head>', `<script id="__content" type="application/json">${safe}</script></head>`);
+  const page = renderPage(indexTemplate, JSON.parse(contentJson), SITE_URL);
+  return page.replace('</head>', `<script id="__content" type="application/json">${safe}</script></head>`);
 }
 
 async function serveFile(req, res, file, cacheControl) {
@@ -362,6 +369,20 @@ async function handleStatic(req, res, pathname) {
     const file = within(UPLOAD_DIR, decoded.slice('/uploads/'.length));
     if (file && (await serveFile(req, res, file, 'public, max-age=31536000, immutable'))) return;
     return send(res, 404, 'Not found');
+  }
+
+  if (decoded === '/robots.txt') {
+    return send(res, 200, req.method === 'HEAD' ? undefined : robotsTxt(SITE_URL), {
+      'Content-Type': MIME['.txt'],
+      'Cache-Control': 'public, max-age=3600',
+    });
+  }
+  if (decoded === '/sitemap.xml') {
+    const portrait = JSON.parse(contentJson).profile?.portrait || '/images/portrait.jpg';
+    return send(res, 200, req.method === 'HEAD' ? undefined : sitemapXml(SITE_URL, contentUpdated.toISOString().slice(0, 10), portrait), {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+    });
   }
 
   const isPanel = decoded === '/aboli' || decoded.startsWith('/aboli/');
