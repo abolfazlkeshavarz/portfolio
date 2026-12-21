@@ -16,7 +16,11 @@ const esc = (s) =>
 export function alternateNames(name) {
   const parts = String(name).trim().split(/\s+/);
   const last = parts.slice(1).join(' ');
-  return parts[0]?.toLowerCase() === 'abolfazl' && last ? [`Liam ${last}`] : [];
+  if (!last) return [];
+  const first = parts[0].toLowerCase();
+  if (first === 'liam') return [`Abolfazl ${last}`];
+  if (first === 'abolfazl') return [`Liam ${last}`];
+  return [];
 }
 
 const abs = (siteUrl, p) => (/^https?:/.test(p) ? p : siteUrl + (p.startsWith('/') ? p : '/' + p));

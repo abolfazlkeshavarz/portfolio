@@ -1,4 +1,4 @@
-# Portfolio — Abolfazl Keshavarz
+# Portfolio — Liam Keshavarz
 
 A personal academic portfolio: a calm, paper-toned single page with serif
 headings, a CV-style section layout, and selected research and projects.
@@ -175,7 +175,7 @@ scripts/                   setup, bootstrap, image build/load, nginx+TLS
 
 The server (`server/seo.mjs`) writes search markup into the HTML from the live
 content: title, description, canonical URL, Open Graph/Twitter tags, schema.org
-`Person` data (with "Liam Keshavarz" as an alternate name), and a plain-HTML
+`Person` data (with "Abolfazl Keshavarz" as an alternate name), and a plain-HTML
 copy of the page for crawlers. It also serves `/robots.txt` and `/sitemap.xml`,
 and keeps `/aboli` out of search. The public origin comes from `SITE_URL`
 (set from `DOMAIN` in `docker-compose.yml`).
